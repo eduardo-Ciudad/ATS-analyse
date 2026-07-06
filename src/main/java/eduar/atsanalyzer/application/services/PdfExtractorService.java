@@ -1,6 +1,6 @@
-package eduar.atsanalyzer.services;
+package eduar.atsanalyzer.application.services;
 
-import eduar.atsanalyzer.exceptions.PdfProcessingException;
+import eduar.atsanalyzer.infrastructure.config.exceptions.PdfProcessingException;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.stereotype.Service;

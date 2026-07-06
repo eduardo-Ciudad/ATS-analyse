@@ -1,4 +1,4 @@
-package eduar.atsanalyzer.infra.security;
+package eduar.atsanalyzer.infrastructure.config;
 
 
 import io.github.bucket4j.Bandwidth;

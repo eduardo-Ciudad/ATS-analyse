@@ -2,7 +2,7 @@ package eduar.atsanalyzer.infra.ia;
 
 import com.fasterxml.jackson.databind.JsonNode;
 import com.fasterxml.jackson.databind.ObjectMapper;
-import eduar.atsanalyzer.exceptions.AnaliseException;
+import eduar.atsanalyzer.infrastructure.config.exceptions.AnaliseException;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Value;

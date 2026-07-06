@@ -1,4 +1,4 @@
-package eduar.atsanalyzer.exceptions;
+package eduar.atsanalyzer.infrastructure.config.exceptions;
 
 public class AnaliseException extends RuntimeException {
 

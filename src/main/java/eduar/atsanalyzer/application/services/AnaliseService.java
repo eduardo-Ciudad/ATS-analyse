@@ -1,16 +1,14 @@
-package eduar.atsanalyzer.services;
+package eduar.atsanalyzer.application.services;
 
 
 import com.fasterxml.jackson.core.JsonProcessingException;
-import com.fasterxml.jackson.databind.JsonMappingException;
 import com.fasterxml.jackson.databind.JsonNode;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import eduar.atsanalyzer.domain.CategoriaAnalise;
 import eduar.atsanalyzer.domain.StatusAderencia;
-import eduar.atsanalyzer.dtos.request.AnaliseRequest;
 import eduar.atsanalyzer.dtos.response.AnaliseResponse;
 import eduar.atsanalyzer.dtos.response.CategoriaResponse;
-import eduar.atsanalyzer.exceptions.AnaliseException;
+import eduar.atsanalyzer.infrastructure.config.exceptions.AnaliseException;
 import eduar.atsanalyzer.infra.ia.AnthropicClient;
 import eduar.atsanalyzer.infra.ia.PromptBuilder;
 import lombok.RequiredArgsConstructor;
@@ -19,7 +17,6 @@ import org.springframework.stereotype.Service;
 import org.springframework.web.multipart.MultipartFile;
 
 import java.util.ArrayList;
-import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 

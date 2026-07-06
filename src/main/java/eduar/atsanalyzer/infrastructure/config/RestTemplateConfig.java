@@ -1,4 +1,4 @@
-package eduar.atsanalyzer.infra.config;
+package eduar.atsanalyzer.infrastructure.config;
 
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;

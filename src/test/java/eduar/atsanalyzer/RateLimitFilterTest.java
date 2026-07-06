@@ -1,5 +1,5 @@
 package eduar.atsanalyzer;
-import eduar.atsanalyzer.infra.security.RateLimitFilter;
+import eduar.atsanalyzer.infrastructure.config.RateLimitFilter;
 import jakarta.servlet.FilterChain;
 import jakarta.servlet.ServletException;
 import org.junit.jupiter.api.DisplayName;

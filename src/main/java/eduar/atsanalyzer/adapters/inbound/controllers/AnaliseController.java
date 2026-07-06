@@ -1,9 +1,7 @@
-package eduar.atsanalyzer.controllers;
+package eduar.atsanalyzer.adapters.inbound.controllers;
 
-import eduar.atsanalyzer.dtos.request.AnaliseRequest;
 import eduar.atsanalyzer.dtos.response.AnaliseResponse;
-import eduar.atsanalyzer.services.AnaliseService;
-import jakarta.validation.Valid;
+import eduar.atsanalyzer.application.services.AnaliseService;
 import jakarta.validation.constraints.NotBlank;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.MediaType;
