@@ -1,4 +1,4 @@
-package eduar.atsanalyzer.dtos.request;
+package eduar.atsanalyzer.adapters.inbound.web;
 
 import jakarta.validation.constraints.NotBlank;
 

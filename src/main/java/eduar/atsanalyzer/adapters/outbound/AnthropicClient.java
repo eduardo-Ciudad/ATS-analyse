@@ -1,4 +1,4 @@
-package eduar.atsanalyzer.infra.ia;
+package eduar.atsanalyzer.adapters.outbound;
 
 import com.fasterxml.jackson.databind.JsonNode;
 import com.fasterxml.jackson.databind.ObjectMapper;

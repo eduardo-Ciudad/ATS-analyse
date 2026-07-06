@@ -1,4 +1,4 @@
-package eduar.atsanalyzer.dtos.response;
+package eduar.atsanalyzer.adapters.inbound.web;
 
 import eduar.atsanalyzer.domain.StatusAderencia;
 

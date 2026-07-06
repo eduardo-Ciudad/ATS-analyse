@@ -1,6 +1,5 @@
-package eduar.atsanalyzer.adapters.inbound.controllers;
+package eduar.atsanalyzer.adapters.inbound.web;
 
-import eduar.atsanalyzer.dtos.response.AnaliseResponse;
 import eduar.atsanalyzer.application.services.AnaliseService;
 import jakarta.validation.constraints.NotBlank;
 import lombok.RequiredArgsConstructor;

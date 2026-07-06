@@ -1,4 +1,4 @@
-package eduar.atsanalyzer.application.services;
+package eduar.atsanalyzer.adapters.outbound;
 
 import eduar.atsanalyzer.infrastructure.config.exceptions.PdfProcessingException;
 import org.springframework.http.HttpStatus;

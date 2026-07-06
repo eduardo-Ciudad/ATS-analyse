@@ -1,7 +1,7 @@
 package eduar.atsanalyzer;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import eduar.atsanalyzer.infrastructure.config.exceptions.AnaliseException;
-import eduar.atsanalyzer.infra.ia.AnthropicClient;
+import eduar.atsanalyzer.adapters.outbound.AnthropicClient;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
