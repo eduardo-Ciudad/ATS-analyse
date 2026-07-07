@@ -1,6 +1,6 @@
 package eduar.atsanalyzer;
 
-import eduar.atsanalyzer.adapters.outbound.PromptBuilder;
+import eduar.atsanalyzer.adapters.outbound.ia.PromptBuilder;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 

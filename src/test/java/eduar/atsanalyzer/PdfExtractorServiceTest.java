@@ -1,6 +1,5 @@
 package eduar.atsanalyzer;
 import eduar.atsanalyzer.infrastructure.config.exceptions.PdfProcessingException;
-import eduar.atsanalyzer.adapters.outbound.PdfExtractorService;
 import org.apache.pdfbox.pdmodel.PDDocument;
 import org.apache.pdfbox.pdmodel.PDPage;
 import org.apache.pdfbox.pdmodel.PDPageContentStream;

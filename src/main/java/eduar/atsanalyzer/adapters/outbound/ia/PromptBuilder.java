@@ -1,4 +1,4 @@
-package eduar.atsanalyzer.adapters.outbound;
+package eduar.atsanalyzer.adapters.outbound.ia;
 
 import org.springframework.stereotype.Component;
 
