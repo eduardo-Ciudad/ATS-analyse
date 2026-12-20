@@ -1,74 +1,105 @@
+<div align="center">
+
 # ATSReady
 
-API REST que analisa currículos contra descrições de vagas usando métricas de sistemas ATS (Applicant Tracking System). O usuário envia o PDF do currículo e a descrição da vaga; a API extrai o texto, delega a análise semântica ao Claude (Anthropic) e retorna um score geral, scores por categoria e sugestões de melhoria.
+**API que analisa currículos contra vagas com métricas de sistemas ATS e IA**
 
-## O problema
+![Java](https://img.shields.io/badge/Java_17-ED8B00?style=for-the-badge&logo=openjdk&logoColor=white)
+![Spring Boot](https://img.shields.io/badge/Spring_Boot_3.5-6DB33F?style=for-the-badge&logo=springboot&logoColor=white)
+![Claude](https://img.shields.io/badge/Claude_API-D97757?style=for-the-badge&logo=claude&logoColor=white)
+![Docker](https://img.shields.io/badge/Docker-2496ED?style=for-the-badge&logo=docker&logoColor=white)
 
-75% dos currículos são rejeitados por sistemas ATS antes de chegarem a um recrutador humano. Candidatos raramente sabem o motivo. O ATSReady torna esse processo transparente, decompondo a avaliação em quatro dimensões objetivas com feedback acionável.
+![Testes](https://img.shields.io/badge/testes-24-16A34A?style=flat-square)
 
-## Stack
+</div>
 
-- **Backend:** Java 17, Spring Boot 3, Maven
-- **Extração de PDF:** Apache PDFBox 2.0.32
-- **IA:** Anthropic Claude API (claude-sonnet-4-6)
-- **Documentação:** SpringDoc OpenAPI (Swagger)
-- **Rate Limiting:** Bucket4j
-- **Testes:** JUnit 5, Mockito, MockMvc
-- **CI/CD:** GitHub Actions
-- **Containerização:** Docker (multi-stage build)
-- **Frontend:** HTML, CSS, JavaScript (glassmorphism design)
+<br>
 
-## Arquitetura
+<table align="center">
+  <tr>
+    <td align="center"><strong>4</strong><br><sub>dimensões avaliadas</sub></td>
+    <td align="center"><strong>0 a 100</strong><br><sub>score geral e por categoria</sub></td>
+    <td align="center"><strong>Stateless</strong><br><sub>sem banco de dados</sub></td>
+    <td align="center"><strong>Hexagonal</strong><br><sub>domínio isolado</sub></td>
+  </tr>
+</table>
 
-Layered architecture, stateless — sem banco de dados. Cada requisição é autocontida e não persiste dados.
+## Sobre
 
-```
-eduar.atsanalyzer
-├── controllers         # Camada REST
-│   └── AnaliseController
-├── services            # Orquestração e extração
-│   ├── AnaliseService
-│   └── PdfExtractorService
-├── domain              # Enums de domínio
-│   ├── StatusAderencia
-│   └── CategoriaAnalise
-├── dtos
-│   ├── request
-│   │   └── AnaliseRequest
-│   └── response
-│       ├── AnaliseResponse
-│       └── CategoriaResponse
-├── infra
-│   ├── ia
-│   │   ├── AnthropicClient
-│   │   └── PromptBuilder
-│   └── security
-│       ├── CorsConfig
-│       ├── RestTemplateConfig
-│       └── RateLimitFilter
-├── exceptions
-│   ├── PdfProcessingException
-│   ├── AnaliseException
-│   └── GlobalExceptionHandler
-└── SwaggerConfig
-```
+O usuário envia o PDF do currículo e a descrição da vaga. A API extrai o texto, pede a análise ao Claude (Anthropic) e devolve um score geral, os scores por categoria e sugestões de melhoria.
 
-## Métricas ATS avaliadas
+**O problema.** Boa parte dos currículos é descartada por sistemas ATS antes de chegar a um recrutador, e o candidato quase nunca sabe por quê. O ATSReady deixa esse processo visível, quebrando a avaliação em quatro dimensões objetivas com feedback que dá para aplicar.
+
+## Métricas avaliadas
 
 | Categoria | O que avalia |
 |---|---|
-| **Palavras-Chave** | Match de termos técnicos e habilidades da vaga no currículo |
-| **Cronologia** | Ordem cronológica inversa, gaps de carreira, tempo de experiência |
-| **Impacto** | Resultados quantificáveis — métricas financeiras, de tempo e escala |
-| **Formatação** | Coluna única, sem tabelas/gráficos/imagens, seções parseáveis por ATS |
-
-## Faixas de score
+| **Palavras chave** | Match de termos técnicos e habilidades da vaga no currículo |
+| **Cronologia** | Ordem cronológica inversa, gaps de carreira e tempo de experiência |
+| **Impacto** | Resultados quantificáveis: métricas financeiras, de tempo e de escala |
+| **Formatação** | Coluna única, sem tabelas, gráficos ou imagens, seções legíveis por ATS |
 
 | Score | Status | Significado |
 |---|---|---|
-| 75–100 | `ALTA` | Alta aderência — currículo no topo da fila |
-| 50–74 | `MEDIA` | Média aderência — fila de revisão, sem prioridade |
-| 0–49 | `BAIXA` | Baixa aderência — risco de descarte automático |
+| 75 a 100 | `ALTA` | Currículo no topo da fila |
+| 50 a 74 | `MEDIA` | Fila de revisão, sem prioridade |
+| 0 a 49 | `BAIXA` | Risco de descarte automático |
+
+## Decisões técnicas
+
+**Arquitetura hexagonal.** O caso de uso `AnalisarCurriculoUseCase` é uma porta de entrada, e o domínio depende só das portas de saída `PdfExtractorPort` e `AiAnalyzerPort`. O PDFBox e a API da Anthropic são adapters, então trocar o modelo de IA ou a biblioteca de PDF não toca no domínio.
+
+**Stateless.** `(PDF, vaga) → análise` é uma transformação pura, sem nada para persistir. Cada requisição é autocontida.
+
+**Regra no conceito certo.** A classificação do score fica em `StatusAderencia.fromScore`, no próprio enum que ela classifica.
+
+**Prompt como componente.** O `PromptBuilder` isola a engenharia de prompt, que muda com frequência, da orquestração.
+
+**Proteção de custo.** Rate limit de 10 requisições por minuto por IP com Bucket4j e upload limitado a 5 MB.
+
+**Testes sem arquivos externos.** Os PDFs usados nos testes são gerados em memória pelo próprio PDFBox.
+
+## Arquitetura
+
+```mermaid
+flowchart LR
+    C[Cliente] -->|multipart| W[AnaliseController]
+    W --> UC[AnalisarCurriculoUseCase]
+    UC --> PDF[PdfExtractorPort]
+    UC --> IA[AiAnalyzerPort]
+    PDF --> PB[PdfBoxAdapter]
+    IA --> AN[AnthropicAdapter]
+    AN --> CL[Claude API]
+```
+
+```
+src/main/java/eduar/atsanalyzer
+├── domain
+│   ├── model             ResultadoAnalise
+│   ├── port/in           AnalisarCurriculoUseCase
+│   ├── port/out          PdfExtractorPort, AiAnalyzerPort
+│   ├── CategoriaAnalise
+│   └── StatusAderencia
+├── application/services  AnaliseCurriculoService
+├── adapters
+│   ├── inbound/web       AnaliseController, AnaliseResponse
+│   └── outbound
+│       ├── ia            AnthropicAdapter, PromptBuilder
+│       └── pdf           PdfBoxAdapter
+└── infrastructure/config CORS, rate limit, RestTemplate, Swagger e exceções
+```
+
+## Stack
+
+| Camada | Tecnologias |
+|---|---|
+| Base | Java 17, Spring Boot 3.5, Maven |
+| PDF | Apache PDFBox 2.0 |
+| IA | Anthropic Claude API |
+| Segurança | Bucket4j |
+| Documentação | Springdoc OpenAPI |
+| Qualidade | JUnit 5, Mockito, MockMvc, GitHub Actions |
+| Infra | Docker multi stage |
 
 ## Endpoint
 
@@ -79,10 +110,13 @@ Content-Type: multipart/form-data
 
 | Parâmetro | Tipo | Descrição |
 |---|---|---|
-| `curriculo` | `MultipartFile` (PDF) | Arquivo do currículo |
-| `descricaoVaga` | `String` | Descrição completa da vaga |
+| `curriculo` | PDF | Arquivo do currículo |
+| `descricaoVaga` | texto | Descrição completa da vaga |
 
-### Exemplo de resposta
+<details>
+<summary><strong>Exemplo de resposta</strong></summary>
+
+<br>
 
 ```json
 {
@@ -125,118 +159,54 @@ Content-Type: multipart/form-data
 }
 ```
 
-### Códigos HTTP
+</details>
 
 | Código | Quando |
 |---|---|
 | `200` | Análise concluída |
 | `400` | PDF inválido, vazio ou descrição da vaga ausente |
-| `429` | Rate limit excedido (10 req/min por IP) |
-| `500` | Falha na comunicação com a IA ou parsing da resposta |
-
-## Testes
-
-Suíte com ~25 testes unitários cobrindo todas as camadas da aplicação.
-
-| Classe de teste | O que cobre |
-|---|---|
-| `StatusAderenciaTest` | Boundary testing nas fronteiras 75/74/50/49 |
-| `PromptBuilderTest` | Formatação do prompt — seções, categorias, inserção de texto |
-| `PdfExtractorServiceTest` | Validação de input (vazio, não-PDF, null) + extração com PDFs gerados em memória |
-| `AnthropicClientTest` | Mock do RestTemplate — happy path, falhas de rede, body null |
-| `AnaliseServiceTest` | Orquestração completa, parsing de JSON, chave desconhecida ignorada |
-| `RateLimitFilterTest` | Rate limiting por IP, isolamento de buckets, bloqueio na 11ª requisição |
-
-```bash
-mvn test
-```
-
-## CI/CD
-
-Pipeline automatizado com GitHub Actions. A cada push na `main` ou abertura de PR:
-
-1. Checkout do código
-2. Setup do Java 17 (Temurin) com cache de dependências Maven
-3. Execução dos testes (`mvn test`)
-4. Build do JAR (`mvn package`)
-
-O pipeline não precisa de banco de dados — a aplicação é stateless e todos os testes usam mocks.
-
-## Docker
-
-Containerização com multi-stage build para imagem otimizada.
-
-### Build da imagem
-
-```bash
-docker build -t atsready .
-```
-
-### Executar o container
-
-```bash
-docker run -p 8080:8080 \
-  -e ANTHROPIC_API_KEY=sua-chave-aqui \
-  -e ANTHROPIC_API_MODEL=claude-haiku-4-5-20241022 \
-  atsready
-```
-
-### Dockerfile (multi-stage)
-
-- **Estágio 1 (build):** `maven:3.9.6-eclipse-temurin-17` — resolve dependências e empacota o JAR
-- **Estágio 2 (runtime):** `eclipse-temurin:17-jre-jammy` — apenas JRE, sem Maven/JDK, imagem final ~200MB
+| `429` | Rate limit excedido (10 requisições por minuto por IP) |
+| `500` | Falha na comunicação com a IA ou na leitura da resposta |
 
 ## Como rodar
 
-### Pré-requisitos
-
-- Java 17+
-- Maven
-- API key da Anthropic ([console.anthropic.com](https://console.anthropic.com))
-
-### Configuração
-
-No `application.properties`:
-
-```properties
-anthropic.api.key=${ANTHROPIC_API_KEY}
-anthropic.api.model=claude-sonnet-4-6
-spring.servlet.multipart.max-file-size=5MB
-spring.servlet.multipart.max-request-size=5MB
-```
-
-### Execução local
+Pré-requisitos: Java 17 e uma chave da API da Anthropic.
 
 ```bash
-export ANTHROPIC_API_KEY=sua-chave-aqui
+export ANTHROPIC_API_KEY=sua-chave
 ./mvnw spring-boot:run
 ```
 
-### Execução com Docker
+**Com Docker**
 
 ```bash
 docker build -t atsready .
-docker run -p 8080:8080 -e ANTHROPIC_API_KEY=sua-chave-aqui -e ANTHROPIC_API_MODEL=claude-haiku-4-5-20241022 atsready
+docker run -p 8080:8080 -e ANTHROPIC_API_KEY=sua-chave atsready
 ```
 
-A API estará disponível em `http://localhost:8080`.
-Swagger UI em `http://localhost:8080/swagger-ui.html`.
+A API fica em `http://localhost:8080` e o Swagger em `/swagger-ui.html`. O modelo padrão é o `claude-sonnet-4-6` e pode ser trocado com `ANTHROPIC_API_MODEL`.
 
-## Decisões técnicas
+## Testes
 
-- **Stateless:** sem banco de dados — `(PDF, vaga) → análise` é uma transformação pura, sem necessidade de persistência
-- **Records para DTOs:** imutabilidade nativa do Java 17, sem dependência de Lombok para contratos de dados
-- **`StatusAderencia.fromScore` no enum:** Information Expert — a regra de classificação pertence ao conceito que ela classifica
-- **`PdfExtractorService` separado:** SRP — isola I/O binário (PDFBox) da lógica de orquestração
-- **`PromptBuilder` como componente:** prompt engineering é uma preocupação volátil e independente da orquestração
-- **`RestTemplate` (não WebClient):** fluxo síncrono por natureza, sem benefício em reatividade
-- **`CorsFilter` como Bean:** atua no nível de servlet, mais previsível para preflight e compatível com Spring Security
-- **Multi-stage Docker build:** estágio de build com Maven + JDK, estágio de runtime só com JRE — reduz tamanho da imagem final
-- **Testes com PDFs gerados em memória:** sem dependência de arquivos externos, controle total do conteúdo via PDFBox
+```bash
+./mvnw test
+```
 
-## Autor
+| Classe | O que cobre |
+|---|---|
+| `StatusAderenciaTest` | Fronteiras 75, 74, 50 e 49 |
+| `PromptBuilderTest` | Seções, categorias e inserção do texto no prompt |
+| `PdfBoxAdapterTest` | Entrada vazia, não PDF e nula, extração com PDFs gerados em memória |
+| `AnthropicAdapterTest` | Caminho feliz, falha de rede e corpo nulo |
+| `AnaliseCurriculoServiceTest` | Orquestração, leitura do JSON e chave desconhecida ignorada |
+| `RateLimitFilterTest` | Limite por IP, isolamento de buckets e bloqueio na 11ª requisição |
 
-**Eduardo Ciudad** — Backend Java Developer
+O CI no GitHub Actions roda os testes e gera o JAR a cada push na `main` e em cada pull request, sem banco, porque tudo usa mocks.
 
-- GitHub: [github.com/eduardo-Ciudad](https://github.com/eduardo-Ciudad)
-- Portfolio: [eduardo-ciudad-portfolio.vercel.app](https://eduardo-ciudad-portfolio.vercel.app)
+<br>
+
+<div align="center">
+
+Feito por **Eduardo** · [LinkedIn](https://www.linkedin.com/in/eduardociudadf) · [GitHub](https://github.com/eduardo-Ciudad) · [Portfólio](https://eduardo.ciudadlab.com.br)
+
+</div>
